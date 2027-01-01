@@ -33,3 +33,16 @@ test("every record has an official source URL and worded result", () => {
   }
   assert.equal(new Set(seed.bills.map((b) => b.id)).size, seed.bills.length);
 });
+
+test("sort_order is sequential within each session", () => {
+  for (const rows of [seed.bills, seed.general_questions]) {
+    const bySession = new Map();
+    for (const r of rows) {
+      assert.ok(Number.isInteger(r.sort_order), "sort_order required");
+      bySession.set(r.session_id, [...(bySession.get(r.session_id) ?? []), r.sort_order]);
+    }
+    for (const orders of bySession.values()) {
+      assert.deepEqual([...orders].sort((a, b) => a - b), orders.map((_, i) => i + 1));
+    }
+  }
+});
